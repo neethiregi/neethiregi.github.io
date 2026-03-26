@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sustainability Game</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #e0f7fa; }
+        canvas { border: 1px solid #000; display: block; margin: 0 auto; }
+        #score { text-align: center; font-size: 24px; }
+    </style>
+</head>
+<body>
+    <h1>Interactive Sustainability Q&A Game</h1>
+    <div id="score">Score: 0</div>
+    <canvas id="gameCanvas" width="800" height="600"></canvas>
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        let score = 0;
+        let tokens = [];
+        const questions = [
+            { question: 'What is renewable energy?', answer: 'Energy from sources that are naturally replenished.' },
+            { question: 'What can you do to reduce waste?', answer: 'Recycle and reduce plastic use.' },
+            { question: 'Why is biodiversity important?', answer: 'It helps ecosystems function and provides resources.' },
+        ];
+
+        function Token(x, y) {
+            this.x = x;
+            this.y = y;
+            this.size = 20;
+            this.draw = function() {
+                ctx.fillStyle = 'green';
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            };
+        }
+
+        function drawTokens() {
+            tokens.forEach(token => token.draw());
+        }
+
+        function collectToken(token) {
+            tokens.splice(tokens.indexOf(token), 1);
+            score++;
+            document.getElementById('score').innerText = 'Score: ' + score;
+        }
+
+        function showQuestion() {
+            const question = questions[Math.floor(Math.random() * questions.length)];
+            const userAnswer = prompt(question.question);
+            if (userAnswer === question.answer) {
+                alert('Correct!');
+                collectToken(tokens[0]);
+            } else {
+                alert('Incorrect! The answer is: ' + question.answer);
+            }
+        }
+
+        function gameLoop() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            drawTokens();
+            requestAnimationFrame(gameLoop);
+        }
+
+        function init() {
+            for (let i = 0; i < 5; i++) {
+                tokens.push(new Token(Math.random() * canvas.width, Math.random() * canvas.height));
+            }
+            canvas.addEventListener('click', () => showQuestion());
+            gameLoop();
+        }
+
+        init();
+    </script>
+</body>
+</html>
